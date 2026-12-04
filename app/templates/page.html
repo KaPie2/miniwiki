@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} · MiniWiki{% endblock %}
+{% block content %}
+<div class="page-reading">
+  <header class="article-heading">
+    <nav class="breadcrumbs" aria-label="Путь страницы">
+      <a href="/">Страницы</a>
+      {% for segment in page.path[1:].split('/') %}
+      <span aria-hidden="true">/</span>
+      <code{% if loop.last %} aria-current="page"{% endif %}>{{ segment }}</code>
+      {% endfor %}
+    </nav>
+    <div class="section-head">
+      <h1>{{ page.title }}</h1>
+      {% if user.role != 'reader' %}<a class="button" href="/edit{{ page.path }}">Редактировать</a>{% endif %}
+    </div>
+    {% if page.tags %}
+    <div class="tags page-tags">
+      {% for tag in page.tags %}<a class="tag" href="/?tag={{ tag | urlencode }}">{{ tag }}</a>{% endfor %}
+    </div>
+    {% endif %}
+  </header>
+  <article class="markdown">{{ rendered | safe }}</article>
+</div>
+{% endblock %}

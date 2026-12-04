@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MiniWiki{% endblock %}</title>
+  <link rel="stylesheet" href="/static/wiki.css">
+  <script src="/static/wiki.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="/"><span class="brand-icon" aria-hidden="true">M</span>MiniWiki</a>
+  {% if user %}
+  <div class="top-actions">
+    <span class="account">{{ user.username }} <span class="role">{{ user.role }}</span></span>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="quiet">Выйти</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+{% if tree is defined %}
+<div class="workspace">
+  {% include "sidebar.html" %}
+  <main class="content" id="content">{% block content %}{% endblock %}</main>
+</div>
+{% else %}
+<main class="centered" id="content">{% block standalone %}{% endblock %}</main>
+{% endif %}
+</body>
+</html>

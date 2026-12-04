@@ -1,0 +1,48 @@
+{% macro branch(nodes) %}
+<ul class="tree">
+  {% for node in nodes %}
+    <li>
+      {% if node.children %}
+      <details open>
+        <summary>
+          {% if node.title %}
+          <a href="/wiki{{ node.path }}" {% if active_path == node.path %}aria-current="page"{% endif %}>{{ node.title }}</a>
+          {% else %}<span>{{ node.segment }}</span>{% endif %}
+        </summary>
+        {{ branch(node.children) }}
+      </details>
+      {% else %}
+      <a class="leaf" href="/wiki{{ node.path }}" {% if active_path == node.path %}aria-current="page"{% endif %}>{{ node.title }}</a>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+<aside class="sidebar">
+  <nav aria-label="Навигация по вики">
+    <a class="nav-link" href="/" {% if request.url.path == '/' and not selected_tag %}aria-current="page"{% endif %}>Все страницы</a>
+    {% if user.role != 'reader' %}<a class="nav-link" href="/new">Создать страницу</a>{% endif %}
+    <div class="sidebar-section">
+      <h2>Дерево страниц</h2>
+      {% if tree %}{{ branch(tree) }}{% else %}<p class="muted">Пока пусто</p>{% endif %}
+    </div>
+    {% if tag_counts %}
+    <div class="sidebar-section">
+      <h2>Теги</h2>
+      <div class="tags">
+        {% for tag in tag_counts %}
+        <a class="tag" href="/?tag={{ tag.name | urlencode }}" {% if selected_tag == tag.name %}aria-current="page"{% endif %}>{{ tag.name }} <span>{{ tag.count }}</span></a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% if user.role == 'admin' %}
+    <div class="sidebar-section management">
+      <h2>Управление</h2>
+      <a class="nav-link" href="/users">Пользователи</a>
+      <a class="nav-link" href="/export">Скачать ZIP</a>
+      <a class="nav-link" href="/docs">Документация API</a>
+    </div>
+    {% endif %}
+  </nav>
+</aside>

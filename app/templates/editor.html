@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set heading = 'Редактирование страницы' if current_path else 'Новая страница' %}
+{% block title %}{{ heading }} · MiniWiki{% endblock %}
+{% block content %}
+<div class="section-head"><h1>{{ heading }}</h1></div>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" action="{{ '/edit' ~ current_path if current_path else '/new' }}" class="form-stack" data-editor>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Заголовок<input name="title" value="{{ values.title }}" maxlength="150" required></label>
+  <div class="field-grid">
+    <label>Путь<input name="page_path" value="{{ values.path }}" placeholder="/docs/nlp" maxlength="240" required></label>
+    <label>Теги<input name="tags" value="{{ values.tags }}" placeholder="public, nlp" aria-describedby="tag-help"></label>
+    <p id="tag-help" class="hint">Разделяйте теги запятыми. Тег <code>public</code> открывает страницу читателям.</p>
+  </div>
+  <div class="editor-grid">
+    <label class="editor-label" for="markdown">Markdown</label>
+    <span class="editor-label" id="preview-label">Предпросмотр</span>
+    <textarea id="markdown" name="markdown" maxlength="200000" rows="16" spellcheck="false" placeholder="# Начните с заголовка">
+{{ values.markdown }}</textarea>
+    <div class="preview markdown" aria-labelledby="preview-label" data-preview><p class="muted">Предпросмотр появится здесь.</p></div>
+  </div>
+  <p class="hint preview-status" role="status" data-preview-status></p>
+  <div class="form-actions">
+    <button type="submit" class="primary">Сохранить</button>
+    <a class="button quiet" href="{{ '/wiki' ~ current_path if current_path else '/' }}">Отмена</a>
+  </div>
+</form>
+{% if current_path %}
+<details class="delete-panel">
+  <summary>Удалить страницу</summary>
+  <p>Удалить страницу <code>{{ current_path }}</code>?</p>
+  <form action="/delete{{ current_path }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="danger" type="submit">Подтвердить удаление</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

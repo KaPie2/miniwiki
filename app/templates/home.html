@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Страницы · MiniWiki{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>Страницы</h1>
+  {% if user.role != 'reader' %}<a class="primary button" href="/new">Создать страницу</a>{% endif %}
+</div>
+<form method="get" action="/" class="search" role="search">
+  {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
+  <label class="visually-hidden" for="q">Поиск по заголовку и тексту</label>
+  <input id="q" type="search" name="q" maxlength="200" value="{{ q }}" placeholder="Поиск по заголовку и тексту">
+  <button type="submit">Найти</button>
+</form>
+{% if selected_tag %}
+<div class="filter">Тег <span class="tag">{{ selected_tag }}</span> <a href="/?q={{ q | urlencode }}">Сбросить</a></div>
+{% endif %}
+{% if results %}
+<ul class="page-list">
+  {% for page in results %}
+  <li>
+    <a class="page-title" href="/wiki{{ page.path }}">{{ page.title }}</a>
+    <div class="page-meta">
+      <code>{{ page.path }}</code>
+      <div class="tags">
+      {% for tag in page.tags %}<a class="tag" href="/?tag={{ tag | urlencode }}">{{ tag }}</a>{% endfor %}
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  {% if q or selected_tag %}<p>По вашему запросу ничего не найдено.</p><a href="/">Показать все страницы</a>
+  {% elif user.role == 'reader' %}<p>Доступных страниц пока нет.</p>
+  {% else %}<p>В базе знаний пока нет страниц.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
